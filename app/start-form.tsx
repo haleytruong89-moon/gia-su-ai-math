@@ -5,14 +5,15 @@ import { useRef, useState } from "react";
 import { prepareImage } from "@/lib/client/image";
 import { deviceGuess, newClientMsgId, postForm, postWithRetry } from "@/lib/client/post";
 import { PHOTO_COPY, STUCK_LABELS } from "@/lib/copy";
+import type { PackRef } from "@/lib/rules/packLink";
 
 type Stuck = keyof typeof STUCK_LABELS;
 
-/** `replaces`: the problem a retake replaces (G3 Q3). */
-export function StartForm({ replaces = null }: { replaces?: string | null }) {
+/** `replaces`: the problem a retake replaces (G3 Q3). `pack`: opened from a Xưởng pack's "Hỏi cô" (D39). */
+export function StartForm({ replaces = null, pack = null }: { replaces?: string | null; pack?: PackRef | null }) {
   const router = useRouter();
   const [stuck, setStuck] = useState<Stuck | null>(null);
-  const [statement, setStatement] = useState("");
+  const [statement, setStatement] = useState(pack?.statement ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [photo, setPhoto] = useState<{ blob: Blob; previewUrl: string } | null>(null);
@@ -41,9 +42,10 @@ export function StartForm({ replaces = null }: { replaces?: string | null }) {
     setBusy(true);
     setError(null);
     const fields = { clientMsgId: attempt.current.id, stuckKind: stuck ?? "", statement: text, device: deviceGuess(), replacesProblemId: replaces ?? "" };
+    const packRef = pack ? { slug: pack.slug, title: pack.title, item: pack.item, ku: pack.ku, nhiemVu: pack.nhiemVu } : null;
     const r = blob
-      ? await postForm<{ problemId: string }>("/api/problem/new", fields, blob)
-      : await postWithRetry<{ problemId: string }>("/api/problem/new", { ...fields, stuckKind: stuck, replacesProblemId: replaces });
+      ? await postForm<{ problemId: string }>("/api/problem/new", { ...fields, pack: packRef ? JSON.stringify(packRef) : "" }, blob)
+      : await postWithRetry<{ problemId: string }>("/api/problem/new", { ...fields, stuckKind: stuck, replacesProblemId: replaces, pack: packRef });
     if (r.ok) {
       router.push(`/hoi/${r.data.problemId}`);
       return;

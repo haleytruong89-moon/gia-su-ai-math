@@ -35,6 +35,7 @@ interface ProblemDb {
   hint_level: HintLevel; hint_level_max: HintLevel; nan_jumps: number; wrong_count: number; offtopic_count: number; u_level: 0 | 1 | 2 | 3;
   stuck_kind: StuckKind | null; statement_confirmed: boolean; confirmed_statement: string | null;
   ku_code: string | null; exam_slot: string | null; prereq_gaps: string[] | null;
+  pack_slug?: string | null; // D39, Launcher SQL 0033
 }
 interface MessageDb { id: string; role: "child" | "tutor" | "system"; content: string; buttons: string[] | null;
   hint_level: number | null; client_msg_id: string | null; created_at: string; problem_id: string; input_kind: InputKind;
@@ -42,7 +43,7 @@ interface MessageDb { id: string; role: "child" | "tutor" | "system"; content: s
 
 // offtopic_count and input_kind come from Launcher migration 0018 (G2).
 const PROBLEM_COLS = "id, child_id, family_id, session_id, status, turn_count, hint_level, hint_level_max, nan_jumps, wrong_count, " +
-  "offtopic_count, u_level, stuck_kind, statement_confirmed, confirmed_statement, ku_code, exam_slot, prereq_gaps";
+  "offtopic_count, u_level, stuck_kind, statement_confirmed, confirmed_statement, ku_code, exam_slot, prereq_gaps, pack_slug";
 // card_ref comes from Launcher migration 0024 (G6).
 const MESSAGE_COLS = "id, role, content, buttons, hint_level, client_msg_id, created_at, problem_id, input_kind, card_ref";
 
@@ -96,6 +97,9 @@ export function supabaseRepo(db: SupabaseClient = createAdminClient(), strongMod
     async createProblem(a) {
       const { data, error } = await t().from("problems").insert({
         family_id: a.actor.familyId, child_id: a.actor.userId, session_id: a.sessionId, stuck_kind: a.stuckKind, created_by: a.actor.userId,
+        // D39 (Launcher SQL 0033): the Xưởng pack it was opened from. Only written when there is one.
+        ...(a.pack ? { pack_slug: a.pack.slug, pack_title: a.pack.title, item_ref: a.pack.item, nhiem_vu: a.pack.nhiemVu } : {}),
+        ...(a.kuCode ? { ku_code: a.kuCode } : {}),
       }).select("id").single();
       if (error || !data) fail("createProblem", error);
       return { id: data.id as string };
@@ -158,7 +162,7 @@ export function supabaseRepo(db: SupabaseClient = createAdminClient(), strongMod
         lastTutorFlags: shown[0] ? flagsOf(shown[0].raw_output) : [],
         siblingShown: (siblings ?? []).some((x) => shownIds.has(x.model_call_id as string) && usableSibling(x.output)),
         checklistAsked: [...new Set(shown.flatMap((c) => checklistOf(c.raw_output)))],
-        kuCode: p.ku_code, examSlot: p.exam_slot, prereqGaps: p.prereq_gaps ?? [],
+        kuCode: p.ku_code, examSlot: p.exam_slot, prereqGaps: p.prereq_gaps ?? [], packSlug: p.pack_slug ?? null,
         bridgeTurns: bridgeTurnsOf(shown.map((c) => c.raw_output)),
         pending: last?.role === "child" ? { messageId: last.id, clientMsgId: last.client_msg_id, text: last.content, at: new Date(last.created_at) } : null,
         planTicks,
@@ -609,6 +613,8 @@ export interface Thread {
   problemId: string; status: ProblemStatus; turnCount: number; statementConfirmed: boolean; hasImages: boolean; messages: ThreadMessage[];
   /** D38: jobs ticked on the newest list ("Bài của em"). */
   planTicks: number[];
+  /** D39: the Xưởng pack this problem came from ("↩ Về gói"), or none. */
+  pack?: { slug: string; title: string | null } | null;
   /** G8-fix: photos allowed for this problem (6 for geometry lessons, else 4) — the server enforces the same number. */
   maxImages: number;
 }
@@ -617,7 +623,7 @@ export interface Thread {
 export async function problemThread(problemId: string, childId: string, db: SupabaseClient = createAdminClient()): Promise<Thread | null> {
   if (!/^[0-9a-f-]{36}$/i.test(problemId)) return null;
   const t = db.schema("tutor");
-  const { data: p, error } = await t.from("problems").select(`${REPLY_COLS}, ku_code`)
+  const { data: p, error } = await t.from("problems").select(`${REPLY_COLS}, ku_code, pack_slug, pack_title`)
     .eq("id", problemId).eq("child_id", childId).is("deleted_at", null).maybeSingle();
   if (error) fail("problemThread", error);
   if (!p) return null;
@@ -641,6 +647,7 @@ export async function problemThread(problemId: string, childId: string, db: Supa
     problemId, status: p.status as ProblemStatus, turnCount: p.turn_count as number,
     statementConfirmed: p.statement_confirmed as boolean, hasImages: (att?.length ?? 0) > 0,
     maxImages: maxImagesFor((p.ku_code as string | null) ?? null), planTicks,
+    pack: p.pack_slug ? { slug: p.pack_slug as string, title: (p.pack_title as string | null) ?? null } : null,
     messages: (rows ?? []).map((m) => ({ id: m.id, role: m.role === "child" ? "child" : "tutor", text: m.content, buttons: m.buttons ?? [],
       images: byMessage.get(m.id) ?? [], cardRef: m.card_ref ?? null })),
   };

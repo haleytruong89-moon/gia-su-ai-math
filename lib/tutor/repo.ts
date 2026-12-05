@@ -61,6 +61,8 @@ export interface ProblemRow {
   kuCode: string | null;
   examSlot: string | null;
   prereqGaps: string[];
+  /** D39: the Xưởng pack this problem was opened from (null = asked on its own). */
+  packSlug: string | null;
   /** Answers the child saw, at the end of the problem, with ky_thuat = day_bu_nen (§4.13: at most 2 in a row). */
   bridgeTurns: number;
   pending: PendingMessage | null;
@@ -152,7 +154,9 @@ export interface TutorRepo {
    * marked abandoned, with its open problems (DOMAIN §3.1–3.2).
    */
   openSession(a: { actor: ChildActor; device: Device; dateVn: string; promptVersion: string; modelMain: string; rulesVersion: number }): Promise<{ id: string; reused: boolean }>;
-  createProblem(a: { actor: ChildActor; sessionId: string; stuckKind: StuckKind | null }): Promise<{ id: string }>;
+  /** D39: `pack` = the Xưởng pack it was opened from; `kuCode` = its skill code when it is a lesson of the grade. */
+  createProblem(a: { actor: ChildActor; sessionId: string; stuckKind: StuckKind | null;
+    pack?: { slug: string; title: string | null; item: string | null; nhiemVu: string | null } | null; kuCode?: string | null }): Promise<{ id: string }>;
   setProblemStatus(problemId: string, status: ProblemStatus, now: Date): Promise<void>;
   /** G5: what the classifier said on the first turn, with the knowledge version the problem uses. */
   setClassification(problemId: string, c: { kuCode: string | null; examSlot: string | null; knowledgeVersion: string }): Promise<void>;
