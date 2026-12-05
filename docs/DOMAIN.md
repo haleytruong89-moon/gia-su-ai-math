@@ -91,6 +91,7 @@
 | D36 | **G8-fix3 "dùng mượt" (25/11)** — phụ huynh: "còn phần nào cần sửa để con dùng mượt thì làm nốt trong hôm nay". Chốt: (1) bộ kiểm tra chặn câu của Sonnet → **viết lại** lượt đó bằng Opus, nhưng **lượt viết lại không làm bài dính Opus** (chỉ lý do khác — nản, ≥ H3, bài hình chứng minh… — mới giữ Opus đến hết bài); tạm ngừng Opus thì viết lại bằng Sonnet; (2) bị chặn cả 2 lần ở lượt con nói "chưa biết"/gõ cụt → **hiện thẻ giảng đã duyệt của bài** (cùng `ku_code`, đúng lớp, chưa hiện trong bài) thay cho câu soạn sẵn; máy chủ vẫn tính lượt đó là "chưa biết" nên mức gợi ý vẫn tăng; (3) **máy kiểm số trong app** khi máy tính đại số chưa cấu hình / không trả lời: kiểm chính xác bằng phân số các việc chỉ có số (giá trị biểu thức, ƯCLN/BCNN, phân số, thay số vào phương trình / hệ); việc có chữ (rút gọn, giải phương trình) vẫn báo lỗi. ⑥ ghi `may_tinh: chi_so`: cô vẫn gọi `math_check` cho phép tính số, việc có chữ thì chỉ con tự thử lại. Máy tính đại số chạy được thì luôn dùng nó trước | thường | ✅ 26/11 (#33) |
 | D37 | **G8-fix5 "giảng các cách → bài mẫu → con tự làm" (26/11)** — phụ huynh xem bài thật (ƯCLN): cô hỏi "em biết cách nào?" là thừa (con vào hỏi là đang bí); con hiểu tốt khi được giảng theo khuôn thẻ, còn câu cô tự viết về cách liệt kê thì sơ sài (giới hạn dòng + không có thẻ). Chốt: (1) **luồng mở bài ≤ 4 lượt** cho "Không biết bắt đầu" / "Chưa hiểu đề" (không phải bài chứng minh hình): xác nhận đề → **giảng các cách** (mỗi cách: làm gì, khi nào nên dùng; nút để con chọn + "Cô chọn giúp em") → **bài mẫu** khác số đúng cách con chọn (thẻ cách làm đã duyệt; không có thì `make_sibling` đã kiểm, viết theo khuôn Bài mẫu → Bước + vì sao → Quy tắc → Ghi vào vở → Đến lượt em) → con gửi kết quả, máy kiểm; **không hỏi thăm dò**; (2) đề con **gõ** thì gộp xác nhận đề vào lượt giảng các cách (nút "Sai đề"), đề từ ảnh vẫn xác nhận riêng; (3) **bài mẫu không tính là gợi ý** (thang H chỉ tính sau bài mẫu: chỉ bước sai → nhắc kiến thức → chia nhỏ → bài mẫu thứ 2 → để dành); (4) lượt giảng các cách được 8 dòng, lượt bài mẫu có `make_sibling` đã kiểm được 16 dòng; (5) thẻ loại mới **cách làm** (mã C6.*, C9.*): C6.1 tìm ƯCLN bằng liệt kê ước, C6.2 tìm BCNN bằng liệt kê bội; (6) "Làm dở thì tắc" / "Ra kết quả sai" / "Không hiểu bước" → con gửi phần đã làm, cô sửa đúng chỗ | thường | ✅ 26/11 (#35 + Launcher #113) |
 | D38 | **G8-fix5b "Bài của em" — danh sách việc con tick (26/11)** — phụ huynh xem bài thật: sau thẻ, cô hỏi từng bước nhỏ ("chia 108 cho 2 được mấy lần?") làm hỏi qua lại nhiều. Chốt: (1) lượt bài mẫu (và lượt "Em hiểu rồi" dưới thẻ khi bài chưa có danh sách) đi kèm **danh sách 2–7 việc** con phải làm cho **bài của mình** theo cách đã chọn; con làm vào vở, **tick từng việc** (không gọi AI, không tính lượt); "Kẹt ở đây" cạnh mỗi việc → cô giúp đúng việc đó bằng ví dụ khác số; tick hết → nộp kết quả cuối, máy kiểm; sai → cô chỉ việc làm sai và app bỏ tick việc đó; (2) **tick chỉ là tick**, không phải gõ kết quả từng việc; (3) danh sách lấy từ thẻ đã duyệt (phần "Các bước": C6.1, C6.2, T6.11, T6.12), dạng chưa có thẻ thì cô tự lập — máy chủ bỏ danh sách nếu có số không có trong đề, bộ kiểm tra đọc cả danh sách; (4) tick lưu là tin nhắn hệ thống (không SQL), báo cáo thấy được; tick hết danh sách của một thẻ = thêm câu ôn của thẻ (thay nút "Em hiểu rồi"); (5) bài chứng minh hình chưa áp dụng | thường | ✅ 26/11 (#35) |
+| D39 | **Gói chủ đề = app HTML của Xưởng; gia sư chỉ hướng dẫn (05/12)** — bàn giao Launcher `docs/handover/2026-12-05-nguon-bai.md` §4.B; phụ huynh: "HTML đi đường Xưởng là đúng, AI chỉ hướng dẫn thôi". Chốt: (1) gói được tải lên và **giao ở Launcher** (nguồn `xuong`, lát H6); gia sư **không** có màn giao gói (`topic_packs` để nguyên, chưa dùng); (2) mỗi câu của gói có nút **"Hỏi cô"** → `/gia-su/hoi?goi=…&ten=…&cau=…&de=…&ku=…&nhiem_vu=…` (§4.16): gia sư mở bài mới, đề có sẵn, gắn gói, có "↩ Về gói"; (3) gia sư mở 2 view cho Launcher (SQL 0033 ở repo Launcher, D21): `tutor.launcher_work_items` **luôn rỗng** (gia sư không giao bài), `tutor.launcher_reports` mỗi đợt con làm với cô (§4.16); (4) `passed` = true khi con tự làm xong ≥ 1 bài của dòng đó, còn lại null, **không bao giờ false** (để dành hỏi thầy không bị trừ giờ chơi); (5) App Toán (Math-app) hiện thầy không dùng → audit và sửa sau | thường | 🟡 05/12 (PR #36 + Launcher #119) |
 | D27 | Gắn nhãn ý đề vào 10 Hà Nội (`exam_slot`, vd `HN10-2c`) cho bài luyện; báo cáo tối/tuần đếm theo ý chặn | thường | ✅ 16/11 (G5 Q4: Haiku chỉ gắn khi đề rõ là đề vào 10 hoặc con nói vậy; không chắc → để trống) |
 
 ## 1. Data model (schema `tutor` trong Supabase `study-launcher`)
@@ -114,7 +115,7 @@ Quy ước chung mọi bảng: `id uuid`, `created_at timestamptz`, `updated_at 
 | `parent_feedback` | `problem_id`, `message_id` (nullable), `thumb` (up / down), `note` | Góp ý của bố mẹ |
 | `message_feedback` | `problem_id`, `message_id` (câu của cô), `kind` (wrong / gave_answer / unclear / other), `comment` (≤ 500), `client_msg_id` | Con báo "Cô sai ở đây" (D32, SQL 0027). Cô (model) không đọc |
 | `usage_monthly` | `month` (tháng theo UTC, khớp kỳ của Console), `cost_usd` (cộng từ `model_calls`), `model_mode` (normal / economy — *từ v0.5, `economy` = tạm ngừng chuyển Opus, D29*), `burn_alert_sent_at`, `economy_alert_sent_at` | Sổ chi phí của app; đối chiếu với Console hằng tuần (D13, D15) |
-| `topic_packs` | `child_id`, `title`, `version`, `status` (§3.5), `source_docs`, `content_path`, `approved_by` | v1: gói vẫn là app HTML trong hub; bảng này để Launcher giao như bài bổ sung |
+| `topic_packs` | `child_id`, `title`, `version`, `status` (§3.5), `source_docs`, `content_path`, `approved_by` | *(D39)* chưa dùng: gói là app HTML của Xưởng, giao ở Launcher. `problems.pack_slug/pack_title/nhiem_vu` (SQL 0033) ghi câu hỏi mở từ gói (§4.16) |
 | view `daily_summary` | theo `child_id` × `date_vn` | Tạo với `security_invoker = true`; Launcher đọc qua quyền bố mẹ để hiện thẻ trong Xem gộp |
 | *(v0.4)* `problems` — cột thêm | `ku_code` (mã bài SGK, vd `T9.9`; thay cho `topic_tag`), `exam_slot` (nullable, vd `HN10-2c`), `knowledge_version`, `prereq_gaps text[]` (mã KU nền bị hổng, vd `N8.02`) | `ku_code` do Haiku phân loại ở lượt đầu, gia sư AI sửa được khi xác nhận đề |
 | *(v0.4)* `diagnoses` — cột thêm | `ku_code` (KU nơi lỗi xảy ra, có thể là KU nền) | Báo cáo tối đếm theo KU |
@@ -424,6 +425,26 @@ Máy chủ chọn model **trước** khi gọi; model không tự đổi. Thứ 
 | g | Đề con: "tam giác ABC nhọn, đường cao BE, CF…", cô nêu D9.3 | Hiện D9.3 cách 1 (tên điểm khác hẳn) | ✅ |
 | h | Đề con: "tam giác PQR cân tại P, K là trung điểm QR…", cô nêu D9.3 | Cách 1 trùng PQR + PK → hiện cách 2 | ✅ |
 
+### 4.16. "Hỏi cô" từ gói Xưởng và báo về Launcher (D39) — ✅ phụ huynh chốt 05/12
+
+**Đường dẫn** (Xưởng gắn vào nút "Hỏi cô" của từng câu; chỉ `goi` bắt buộc, phần nào sai luật thì bỏ, không báo lỗi):
+
+| Tham số | Luật | Lưu vào |
+|---|---|---|
+| `goi` | `^[a-z0-9][a-z0-9-]{0,79}$` (tên gói Xưởng) | `problems.pack_slug` |
+| `ten` | ≤ 120 ký tự, không tên thật | `problems.pack_title` |
+| `cau` | `^[A-Za-z0-9_.-]{1,80}$` (mã câu) | `problems.item_ref` |
+| `de` | ≤ 2000 ký tự; điền sẵn vào ô đề, con sửa được | tin nhắn đầu của con |
+| `ku` | mã kỹ năng (T6.11…); chỉ dùng khi là bài của lớp con | `problems.ku_code` (bộ phân loại vẫn chạy) |
+| `nhiem_vu` | `^[A-Za-z0-9_-]{1,120}$` (mã Launcher gửi gói) | `problems.nhiem_vu` |
+
+**Báo về Launcher** (`tutor.launcher_reports`, chỉ `service_role` đọc): mỗi **đợt** con làm với cô là 1 dòng, tách theo buổi và theo gói (câu hỏi tự do là nhóm `tu-do`). Đợt kết thúc khi con im quá 30′ (hoặc buổi đã đóng); chỉ trả đợt đã kết thúc, 7 ngày gần nhất.
+
+- `report_key` = `buoi:<buổi>:<gói hoặc tu-do>:<giây bắt đầu đợt>` — không đổi giữa các lần đọc.
+- **Phút đang làm:** mỗi thao tác của con (tin nhắn, ảnh, tick "Bài của em") tính đến thao tác kế, tối đa 5′; + 1′ cho thao tác cuối; tối đa 180′.
+- **Ví dụ chuẩn:** thao tác 20:00, 20:02, 20:10, 20:11 → 2 + 5 + 1 + 1 = **9 phút**; thao tác tiếp theo 23:11 → đợt mới, 1 phút.
+- `title` = "Hỏi cô – <tên gói> (n bài)" hoặc "Hỏi cô bài Toán (n bài)"; `result` = "Tự làm xong a/n bài[ · để dành hỏi thầy b]"; `passed` = true khi a ≥ 1, còn lại null; `work_ref` = null; `nhiem_vu` = mã của bài mới nhất trong đợt.
+
 ## 5. Tình huống khó
 | Tình huống | Cách xử lý |
 |---|---|
@@ -493,3 +514,4 @@ Lưu ý quyền riêng tư: một phiếu của HS-6A có ghi họ tên. Khi đ�
 | 26/11/2026 | D37 (G8-fix5, phụ huynh chốt 26/11): luồng mở bài ≤ 4 lượt (giảng các cách → bài mẫu → con tự làm), không hỏi thăm dò; đề gõ thì gộp xác nhận; bài mẫu không tính là gợi ý; thẻ cách làm C6.1, C6.2 (§0, §3.3, §4.15) |
 | 26/11/2026 | D38 ("Bài của em", phụ huynh chốt 26/11): danh sách việc con tick dưới bài mẫu, "Kẹt ở đây" theo từng việc, nộp khi tick hết; thẻ C6.1, C6.2, T6.11, T6.12 có phần Các bước (§0) |
 | 26/11/2026 | G8-fix4 (bàn giao từ C 25/11: `learning_attention` = 0 dòng dù báo cáo có cờ): dòng "cần chú ý" ghi sau mỗi lượt và khi bố mẹ mở báo cáo, không chỉ khi bài kết thúc (§4.7). Không đổi luật cờ, không SQL |
+| 05/12/2026 | D39 (phụ huynh chốt 05/12): gói chủ đề là app HTML Xưởng giao ở Launcher; gia sư chỉ hướng dẫn qua "Hỏi cô" (§4.16); view `tutor.launcher_work_items` (rỗng) + `tutor.launcher_reports` (SQL 0033, Launcher #119) |

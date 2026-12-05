@@ -18,7 +18,8 @@ interface RatingMem { id: string; sessionId: string; childId: string; face: "eas
 interface Prob { id: string; childId: string; familyId: string; sessionId: string; status: ProblemStatus; turnCount: number;
   hintLevel: HintLevel; hintLevelMax: HintLevel; nanJumps: number; wrongCount: number; offtopicCount: number; uLevel: 0 | 1 | 2 | 3;
   stuckKind: StuckKind | null; statementConfirmed: boolean; confirmedStatement: string | null;
-  kuCode: string | null; examSlot: string | null; prereqGaps: string[]; knowledgeVersion: string | null }
+  kuCode: string | null; examSlot: string | null; prereqGaps: string[]; knowledgeVersion: string | null;
+  pack?: { slug: string; title: string | null; item: string | null; nhiemVu: string | null } | null }
 interface ImageRow { id: string; problemId: string; messageId: string; childId: string; path: string; data: string; width: number;
   height: number; deleteAfter: string }
 interface MsgRow { id: string; childId: string; problemId: string; role: "child" | "tutor"; text: string; buttons: string[];
@@ -104,7 +105,8 @@ export function memoryRepo(seed: Seed = {}, strongModel = "claude-opus-5-5") {
     async createProblem(a) {
       const p: Prob = { id: id("p"), childId: a.actor.userId, familyId: a.actor.familyId, sessionId: a.sessionId, status: "in_progress",
         turnCount: 0, hintLevel: 0, hintLevelMax: 0, nanJumps: 0, wrongCount: 0, offtopicCount: 0, uLevel: 0, stuckKind: a.stuckKind,
-        statementConfirmed: false, confirmedStatement: null, kuCode: null, examSlot: null, prereqGaps: [], knowledgeVersion: null };
+        statementConfirmed: false, confirmedStatement: null, kuCode: a.kuCode ?? null, examSlot: null, prereqGaps: [], knowledgeVersion: null,
+        pack: a.pack ?? null };
       problems.push(p);
       return { id: p.id };
     },
@@ -142,7 +144,7 @@ export function memoryRepo(seed: Seed = {}, strongModel = "claude-opus-5-5") {
         siblingShown: toolCalls.some((t) => t.problemId === p.id && t.tool === "make_sibling" && t.ok && usableSibling(t.output)
           && modelCalls[t.callRow]?.shown === true),
         checklistAsked: [...new Set(calls.filter((c) => c.purpose === "tutor" && c.shown).flatMap((c) => checklistOf(c.raw)))],
-        kuCode: p.kuCode, examSlot: p.examSlot, prereqGaps: [...p.prereqGaps],
+        kuCode: p.kuCode, examSlot: p.examSlot, prereqGaps: [...p.prereqGaps], packSlug: p.pack?.slug ?? null,
         bridgeTurns: bridgeTurnsOf(calls.filter((c) => c.purpose === "tutor" && c.shown).map((c) => c.raw).reverse()),
         pending,
         planTicks: ticksForThread(merged),

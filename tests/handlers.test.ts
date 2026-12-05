@@ -706,6 +706,30 @@ describe("G5 knowledge in a turn", () => {
     expect(systemText(req)).toContain("T9.9 · Biến đổi đơn giản và rút gọn biểu thức chứa căn");
     expect(JSON.stringify(req.messages)).toContain("exam_slot: HN10-2c");
   });
+  it("D39: opened from a Xưởng pack → the pack is stored; its skill code is the lesson; the classifier still runs", async () => {
+    const w = world({ classify: { ku_code: "T6.12", exam_slot: null, geometry_proof: false }, tutor: [out({ de_da_xac_nhan: false })] });
+    const { d, repo } = deps({}, client([confirm]), grade6);
+    const pack = { slug: "uoc-va-boi", title: "Ôn ƯCLN", item: "cau-4", ku: "T6.11", nhiemVu: "run_7f3a" };
+    const r = await newProblem({ ...d, client: w, classify: true }, { ...start(1, "Tìm ƯCLN(96, 144)"), pack });
+    expect(r.status).toBe(200);
+    expect(w.log.map((x) => x.kind)).toEqual(["classify", "tutor", "guard"]);
+    expect(repo.problems[0]).toMatchObject({ kuCode: "T6.11", pack: { slug: "uoc-va-boi", title: "Ôn ƯCLN", item: "cau-4", nhiemVu: "run_7f3a" } });
+    expect(systemText(tutorCalls(w)[0]!.req)).toContain("T6.11");
+  });
+  it("D39: the pack arrives as JSON text with a photo (multipart); a skill code of the other grade or a bad piece is dropped", async () => {
+    const w = world({ classify: { ku_code: null, exam_slot: null, geometry_proof: false }, tutor: [out({ de_da_xac_nhan: false })] });
+    const { d, repo } = deps({}, client([confirm]), grade6);
+    const pack = JSON.stringify({ slug: "he-pt", title: null, item: "câu 4!", ku: "T9.4", nhiemVu: null });
+    await newProblem({ ...d, client: w, classify: true }, { ...start(1, "Giải hệ"), pack });
+    expect(repo.problems[0]).toMatchObject({ kuCode: null, pack: { slug: "he-pt", title: null, item: null, nhiemVu: null } });
+  });
+  it("D39: a pack with a bad name is ignored; the problem opens as a normal question", async () => {
+    const w = world({ tutor: [out({ de_da_xac_nhan: false })] });
+    const { d, repo } = deps({}, client([confirm]), grade6);
+    const r = await newProblem({ ...d, client: w, classify: true }, { ...start(1, "Tính 3/4 + 1/6"), pack: { slug: "../x" } });
+    expect(r.status).toBe(200);
+    expect(repo.problems[0]!.pack).toBeNull();
+  });
   it("classifier down → unknown card, Sonnet, the turn is still answered", async () => {
     const w = world({ classify: Object.assign(new Error("x"), { status: 529 }), tutor: [out({ de_da_xac_nhan: false })] });
     const { d, repo } = deps({}, client([confirm]));

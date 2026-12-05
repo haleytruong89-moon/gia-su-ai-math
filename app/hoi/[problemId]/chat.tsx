@@ -18,6 +18,7 @@ import { CardView } from "./card-view";
 import { FlagMessage } from "./flag-form";
 import { PlanList } from "./plan-list";
 import { splitPlan, stuckText } from "@/lib/rules/plan";
+import { packBackUrl } from "@/lib/rules/packLink";
 
 /** D38: the list under the newest plan message is the one the child works with. */
 export interface PlanProps { messageId: string | null; ticks: number[]; active: boolean; onTick: (step: number, done: boolean) => void;
@@ -228,6 +229,12 @@ export function Chat({ initial, rating }: { initial: Thread; rating: RatingInfo 
 
   return (
     <>
+      {initial.pack && (
+        // D39: back to the Xưởng pack the question came from (a Launcher page: plain link, another zone).
+        <a href={packBackUrl(initial.pack.slug)} className="btn min-h-11 self-start border-[1.5px] border-ink/15 bg-white no-underline">
+          ↩ Về gói {initial.pack.title ?? initial.pack.slug}
+        </a>
+      )}
       <ol aria-live="polite" className="flex flex-col gap-3">
         {messages.map((m) => (
           <Bubble key={m.id} m={m} plan={plan} />

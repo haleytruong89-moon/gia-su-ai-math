@@ -24,7 +24,8 @@ import type { ToolRecord } from "@/lib/tools/defs";
 import { runMathCheck } from "@/lib/tools/mathCheck";
 import { runLookup } from "@/lib/tools/lookup";
 import { knowledgeCard } from "@/lib/knowledge/card";
-import { codeFitsGrade, knowledgeVersion } from "@/lib/knowledge/load";
+import { codeFitsGrade, knowledgeVersion, unit } from "@/lib/knowledge/load";
+import { PACK_SLUG } from "@/lib/rules/packLink";
 import { classifyProblem, EMPTY, type Classification } from "@/lib/tutor/classify";
 import { makeSibling, type SiblingCall, type SiblingInput } from "@/lib/tools/makeSibling";
 import { runToolLoop, type LoopResult } from "@/lib/tutor/toolLoop";
@@ -94,6 +95,17 @@ const problemBody = z.object({
   image: photo,
   /** retake (G3 Q3): the unconfirmed problem this one replaces */
   replacesProblemId: z.preprocess(blankToNull, z.string().uuid().nullable()).optional(),
+  /** D39: opened from a Xưởng pack's "Hỏi cô" (lib/rules/packLink.ts); the same rules again here. JSON text in multipart. */
+  pack: z.preprocess((v) => {
+    if (typeof v !== "string") return v;
+    try { return v ? JSON.parse(v) : null; } catch { return null; }
+  }, z.object({
+    slug: z.string().regex(PACK_SLUG),
+    title: z.string().trim().min(1).max(120).nullable().catch(null),
+    item: z.string().regex(/^[A-Za-z0-9_.-]{1,80}$/).nullable().catch(null),
+    ku: z.string().regex(/^(T6|T9|N7|N8|TH)\.[0-9]{1,2}$/).nullable().catch(null),
+    nhiemVu: z.string().regex(/^[A-Za-z0-9_-]{1,120}$/).nullable().catch(null),
+  }).nullable().optional()).catch(null),
 }).refine((b) => b.statement.length > 0 || b.image !== undefined);
 const turnBody = z.object({
   problemId: z.string().min(1).max(64),
@@ -154,6 +166,9 @@ export async function newProblem(d: Deps, raw: unknown): Promise<Result> {
   const parsed = problemBody.safeParse(raw);
   if (!parsed.success) return badRequest;
   const { clientMsgId, stuckKind, statement, image, replacesProblemId } = parsed.data;
+  const pack = parsed.data.pack ?? null;
+  // D39: the pack's skill code is the lesson when it is one of the child's grade (the classifier still runs).
+  const kuHint = pack?.ku && codeFitsGrade(pack.ku, actor.grade) && unit(pack.ku) ? pack.ku : null;
   const text = statement || PHOTO_ONLY_TEXT;
 
   // A double tap or a resend: answer with the problem the first tap opened.
@@ -176,7 +191,8 @@ export async function newProblem(d: Deps, raw: unknown): Promise<Result> {
 
   const session = await d.repo.openSession({ actor, device: dev, dateVn: dateVn(d.now),
     promptVersion: d.promptVersion, modelMain: d.models.main, rulesVersion: rulesVersionNow(await d.repo.childRules(actor.userId)) });
-  const { id } = await d.repo.createProblem({ actor, sessionId: session.id, stuckKind });
+  const { id } = await d.repo.createProblem({ actor, sessionId: session.id, stuckKind,
+    pack: pack ? { slug: pack.slug, title: pack.title, item: pack.item, nhiemVu: pack.nhiemVu } : null, kuCode: kuHint });
   const problem = await d.repo.getProblemForChild(id, actor.userId);
   if (!problem) throw new Error("problem vanished after insert");
   const r = await runTurn(d, actor, problem, clientMsgId, text, "text", cleaned.photo);
@@ -482,14 +498,15 @@ async function runClaimed(d: Deps, actor: ChildActor, problem: ProblemRow, messa
   // 3a. G5: first turn of a problem — SGK lesson, grade 10 exam item (D27), geometry proof. Never blocks the turn.
   const calls: ModelCallRecord[] = [];
   let cls: Classification = EMPTY;
-  if (d.classify && problem.kuCode === null && turn === 1 && left() >= CLASSIFY_NEEDS_MS) {
+  // D39: a problem from a pack may already carry its lesson; the exam item and geometry still come from here.
+  if (d.classify && (problem.kuCode === null || problem.packSlug !== null) && turn === 1 && left() >= CLASSIFY_NEEDS_MS) {
     const r = await classifyProblem(d.client, { model: d.models.light, prompt: d.layers.classify },
       { grade: actor.grade, statement: text !== PHOTO_ONLY_TEXT ? text : null, image: photos[0]?.image });
     cls = r.output;
     if (r.call) calls.push({ purpose: "classify", model: r.call.model, raw: r.call.raw, costUsd: r.call.costUsd, tokens: r.call.tokens,
       routeReason: null, guardResult: null, guardReasons: [], shown: false });
     try {
-      await d.repo.setClassification(problem.id, { kuCode: cls.ku_code, examSlot: cls.exam_slot, knowledgeVersion });
+      await d.repo.setClassification(problem.id, { kuCode: problem.kuCode ?? cls.ku_code, examSlot: cls.exam_slot, knowledgeVersion });
     } catch (e) {
       console.error("setClassification failed", e instanceof Error ? e.message : "unknown");
     }

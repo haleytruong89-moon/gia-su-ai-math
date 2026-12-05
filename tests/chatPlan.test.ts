@@ -39,3 +39,12 @@ describe("D38: the list of jobs in the chat", () => {
     expect(html.match(/Kẹt ở đây/g)?.length).toBe(3); // only the newest list's jobs
   });
 });
+
+describe("D39: a problem opened from a Xưởng pack", () => {
+  it("the chat has '↩ Về gói' to the pack page on the Launcher", () => {
+    const html = render({ ...thread([]), pack: { slug: "uoc-va-boi", title: "Ôn ƯCLN" } });
+    expect(html).toContain('href="/on-tap/uoc-va-boi"');
+    expect(html).toContain("↩ Về gói Ôn ƯCLN");
+    expect(render(thread([]))).not.toContain("Về gói");
+  });
+});
